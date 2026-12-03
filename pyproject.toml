@@ -1,0 +1,34 @@
+# This file is part of Simple MSSP.
+# Simple MSSP is free software: you can redistribute it and/or modify it under the
+# terms of the GNU General Public License as published by the Free Software Foundation, version 3 of the License.
+
+# Simple MSSP is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY;
+# without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+# See the GNU General Public License for more details.
+
+# You should have received a copy of the GNU General Public License along with Foobar. If not, see <https://www.gnu.org/licenses/>.
+
+# pyproject.toml
+# Build config for building the python-3 simple-mssp module
+# Author: Max Croucher
+# Email: mpccroucher@gmail.com
+# September 2025
+
+[build-system]
+requires = ["setuptools", "wheel", "numpy>=2.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.cibuildwheel]
+before-all = "uname -a && python -m pip install numpy"
+environment.PIP_ONLY_BINARY = "numpy"
+environment.PIP_PREFER_BINARY = "1"
+
+[project]
+name = "SimpleMSSP"
+version = "1.0"
+description = "Fast tools for single source shortest path routing on geometric weighted surfaces."
+authors = [
+    {name = "Max Croucher", email = "mpccroucher@gmail.com"}
+]
+dependencies = ["numpy"]
+requires-python = ">=3.10"

@@ -38,7 +38,7 @@ result = S.dijkstra((0,0),[(1,2)], max_distance=3) # perform a search from the p
 ```
 The return value of `Surface.dijkstra()` is a list of tuples, with one tuple per specified end point. Each tuple is a `(distance, trace)` pair. `distance` is a float representing the calculated minimum distance between the start point and an end point. `trace` is a NumPy array containing a sequence of coordinates of the points on the shortest path between the start point and the end point.
 
-After running a search algorithm, the `Surface.distances` and `Surface.parents` arrays will be active, exposing results obtained for other points in the search space to the programmer. WARNING: points further away from the start point than all specified end points may not be accuratly recorded.
+After running a search algorithm, the `Surface.distances` and `Surface.parents` arrays will be active, exposing results obtained for other points in the search space to the programmer. WARNING: points further away from the start point than all specified end points may not report the best-case shortest path.
 
 In addition to this, the methods `Surface.traceback_cost()` and `Surface.traceback_path()` are used to produce output identical to the tuples returned by `Surface.dijkstra()` for any point. These methods take a single point (represented by a tuple) as input and are recommended over accessing `Surface.distances` and `Surface.parents` as they are more memory efficient. These methods will raise exceptions if used before running a search algorithm.
 
