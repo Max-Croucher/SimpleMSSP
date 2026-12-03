@@ -11,9 +11,9 @@ scikit*
 *.o
 *.so
 *.bin
-!makefile
-!requirements.txt
-!COPYING
 *.txt
 *.tar.gz
 *.whl
+!makefile
+!requirements.txt
+!COPYING
