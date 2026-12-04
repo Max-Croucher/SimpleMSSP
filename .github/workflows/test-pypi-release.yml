@@ -8,83 +8,85 @@
 
 # You should have received a copy of the GNU General Public License along with Foobar. If not, see <https://www.gnu.org/licenses/>.
 
-# test-pypi-release.yml
-# Github action for release of python package to the testing TestPyPI distributor
+# wheels.yml
+# Github action for cross-platform building of Simple MSSP
 # Author: Max Croucher
 # Email: mpccroucher@gmail.com
-# December 2026
-name: Publish SimpleMSSP python package to TestPyPI
-on: push
+# September 2025
+
+name: Build
+
+on: [push, pull_request]
 
 jobs:
-  build:
-    name: Build distribution 📦
-    runs-on: ubuntu-latest
+  build_wheels:
+    name: Build wheels on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # removed: windows-11-arm
+        # os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-latest]
+        os: [ubuntu-latest, windows-latest]
 
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      # Used to host cibuildwheel
+      - uses: actions/setup-python@v6
+
+      - name: Install cibuildwheel
+        run: python -m pip install cibuildwheel==4.1.0
+      
+      - name: Install Dependencies
+        run: python -m pip install -r requirements.txt
+
+      - name: Build wheels
+        run: python -m cibuildwheel --output-dir wheelhouse
+        # to supply options, put them in 'env', like:
+        # env:
+        #   CIBW_SOME_OPTION: value
+        #   ...
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: cibw-wheels-${{ matrix.os }}-${{ strategy.job-index }}
+          path: ./wheelhouse/*.whl
+  
+  make_sdist:
+    name: Make SDist
+    runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v6
       with:
-        persist-credentials: false
-    - name: Set up Python
-      uses: actions/setup-python@v6
+        persist-credentials: false # Highly recommended as a good security practice to not store credentials in disk, unless you need this for your specific use case
+
+    - name: Build SDist
+      run: pipx run build --sdist
+
+    - uses: actions/upload-artifact@v4
       with:
-        python-version: "3.x"
-    - name: Install pypa/build
-      run: >-
-        python3 -m
-        pip install
-        build
-        --user
-    - name: Build a wheel and a source distribution
-      run: python3 -m build
-    - name: Store the distribution packages
-      uses: actions/upload-artifact@v5
-      with:
-        name: python-package-distributions
-        path: dist/
-
-#   publish-to-pypi:
-#     name: >-
-#       Publish Python 🐍 distribution 📦 to PyPI
-#     if: startsWith(github.ref, 'refs/tags/')  # only publish to PyPI on tag pushes
-#     needs:
-#     - build
-#     runs-on: ubuntu-latest
-#     environment:
-#       name: pypi
-#       url: https://pypi.org/p/<package-name>  # Replace <package-name> with your PyPI project name
-#     permissions:
-#       id-token: write  # IMPORTANT: mandatory for trusted publishing
-
-#     steps:
-#     - name: Download all the dists
-#       uses: actions/download-artifact@v6
-#       with:
-#         name: python-package-distributions
-#         path: dist/
-#     - name: Publish distribution 📦 to PyPI
-#       uses: pypa/gh-action-pypi-publish@release/v1
-
-  publish-to-testpypi:
-    name: Publish Python 🐍 distribution 📦 to TestPyPI
-    needs:
-    - build
-    runs-on: ubuntu-latest
-
+        name: cibw-sdist
+        path: dist/*.tar.gz
+  
+  upload_all:
+    needs: [build_wheels, make_sdist]
     environment:
       name: testpypi
       url: https://test.pypi.org/p/SimpleMSSP
-
     permissions:
-      id-token: write  # IMPORTANT: mandatory for trusted publishing
-
+      id-token: write
+    runs-on: ubuntu-latest
+    # if: github.event_name == 'release' && github.event.action == 'published'
     steps:
-    - name: Download all the dists
-      uses: actions/download-artifact@v6
+    - uses: actions/download-artifact@v5
       with:
-        name: python-package-distributions
-        path: dist/
-    - name: Publish distribution 📦 to TestPyPI
-      uses: pypa/gh-action-pypi-publish@release/v1
+        pattern: cibw-*
+        path: dist
+        merge-multiple: true
+
+    - uses: pypa/gh-action-pypi-publish@release/v1
       with:
         repository-url: https://test.pypi.org/legacy/
