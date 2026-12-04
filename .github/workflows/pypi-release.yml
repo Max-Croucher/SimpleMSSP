@@ -71,11 +71,30 @@ jobs:
         name: cibw-sdist
         path: dist/*.tar.gz
   
-  upload_all:
+  upload_to_test_pypi:
     needs: [build_wheels, make_sdist]
     environment:
       name: testpypi
       url: https://test.pypi.org/p/SimpleMSSP
+    permissions:
+      id-token: write
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/download-artifact@v5
+      with:
+        pattern: cibw-*
+        path: dist
+        merge-multiple: true
+
+    - uses: pypa/gh-action-pypi-publish@release/v1
+      with:
+        repository-url: https://test.pypi.org/legacy/
+  
+  upload_to_pypi:
+    needs: [build_wheels, make_sdist]
+    environment:
+      name: testpypi
+      url: https://pypi.org/p/SimpleMSSP
     permissions:
       id-token: write
     runs-on: ubuntu-latest
@@ -89,4 +108,4 @@ jobs:
 
     - uses: pypa/gh-action-pypi-publish@release/v1
       with:
-        repository-url: https://test.pypi.org/legacy/
+        repository-url: https://pypi.org/legacy/

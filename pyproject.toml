@@ -26,6 +26,7 @@ environment.PIP_PREFER_BINARY = "1"
 [project]
 name = "SimpleMSSP"
 version = "1.0"
+readme = "README.md"
 description = "Fast tools for single source shortest path routing on geometric weighted surfaces."
 authors = [
     {name = "Max Croucher", email = "mpccroucher@gmail.com"}
