@@ -26,8 +26,7 @@ jobs:
       fail-fast: false
       matrix:
         # removed: windows-11-arm
-        # os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-latest]
-        os: [ubuntu-latest, windows-latest]
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-latest]
 
     steps:
       - uses: actions/checkout@v6
@@ -93,7 +92,7 @@ jobs:
   upload_to_pypi:
     needs: [build_wheels, make_sdist]
     environment:
-      name: testpypi
+      name: pypi
       url: https://pypi.org/p/SimpleMSSP
     permissions:
       id-token: write
@@ -107,5 +106,3 @@ jobs:
         merge-multiple: true
 
     - uses: pypa/gh-action-pypi-publish@release/v1
-      with:
-        repository-url: https://pypi.org/legacy/
